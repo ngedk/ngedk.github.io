@@ -1,0 +1,277 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .wrapper { padding: 1rem 0; }
+  .hotel-banner { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 12px 16px; margin-bottom: 1.25rem; display: flex; gap: 12px; align-items: center; }
+  .hotel-icon { width: 36px; height: 36px; border-radius: 50%; background: #EEEDFE; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .hotel-icon svg { width: 18px; height: 18px; }
+  .hotel-info { flex: 1; }
+  .hotel-name { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+  .hotel-perks { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .tab { padding: 8px 14px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 13px; font-weight: 500; cursor: pointer; background: var(--color-background-primary); color: var(--color-text-secondary); transition: all 0.15s; }
+  .tab.active { background: var(--color-background-secondary); color: var(--color-text-primary); border-color: var(--color-border-primary); }
+  .day-panel { display: none; }
+  .day-panel.active { display: block; }
+  .day-header { margin-bottom: 1.25rem; }
+  .day-title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
+  .day-sub { font-size: 13px; color: var(--color-text-secondary); margin-top: 3px; }
+  .park-badge { display: inline-block; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: var(--border-radius-md); margin-bottom: 1rem; }
+  .badge-usf { background: #E6F1FB; color: #0C447C; }
+  .badge-ioa { background: #EAF3DE; color: #27500A; }
+  .badge-epic { background: #EEEDFE; color: #3C3489; }
+  .badge-hotel { background: #FAEEDA; color: #633806; }
+  .alert-box { border-radius: var(--border-radius-md); padding: 10px 14px; margin: 0 0 1.25rem; font-size: 13px; line-height: 1.5; }
+  .alert-amber { background: var(--color-background-warning); border-left: 3px solid #EF9F27; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; color: var(--color-text-secondary); }
+  .alert-purple { background: #EEEDFE; border-left: 3px solid #7F77DD; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; color: #3C3489; }
+  .alert-red { background: #FCEBEB; border-left: 3px solid #E24B4A; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; color: #791F1F; }
+  .timeline { position: relative; }
+  .timeline::before { content: ''; position: absolute; left: 68px; top: 0; bottom: 0; width: 1px; background: var(--color-border-tertiary); }
+  .event { display: flex; gap: 16px; margin-bottom: 1.25rem; align-items: flex-start; }
+  .event-time { min-width: 60px; font-size: 12px; color: var(--color-text-secondary); text-align: right; padding-top: 3px; }
+  .event-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid; flex-shrink: 0; margin-top: 5px; position: relative; z-index: 1; background: var(--color-background-primary); }
+  .dot-ride { border-color: #185FA5; }
+  .dot-food { border-color: #3B6D11; }
+  .dot-tip { border-color: #BA7517; }
+  .dot-travel { border-color: #993C1D; }
+  .dot-show { border-color: #993556; }
+  .dot-hotel { border-color: #534AB7; }
+  .event-content { flex: 1; }
+  .event-name { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+  .event-desc { font-size: 13px; color: var(--color-text-secondary); margin-top: 3px; line-height: 1.5; }
+  .must-do { display: inline-block; font-size: 11px; background: #FAECE7; color: #993C1D; padding: 1px 7px; border-radius: var(--border-radius-md); margin-left: 6px; vertical-align: middle; }
+  .helios-perk { display: inline-block; font-size: 11px; background: #EEEDFE; color: #3C3489; padding: 1px 7px; border-radius: var(--border-radius-md); margin-left: 6px; vertical-align: middle; }
+  .section-divider { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin: 1.5rem 0 1rem; padding-bottom: 4px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-secondary); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; border: 2px solid; }
+  .perk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin-bottom: 1.25rem; }
+  .perk-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; }
+  .perk-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .perk-value { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+  .perk-yes { color: #27500A; }
+  .perk-no { color: #791F1F; }
+  .perk-partial { color: #633806; }
+</style>
+
+<div class="wrapper">
+
+  <div class="hotel-banner">
+    <div class="hotel-icon">
+      <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="9" cy="9" r="7" stroke="#534AB7" stroke-width="1.2"/>
+        <path d="M9 4v5l3 2" stroke="#534AB7" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="hotel-info">
+      <div class="hotel-name">Universal Helios Grand Hotel</div>
+      <div class="hotel-perks">Direct Epic Universe lobby entrance · Early Park Admission (1 hr) · Free shuttles to north campus · No complimentary Express Pass</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="border-color:#185FA5;"></div> Ride</div>
+    <div class="legend-item"><div class="legend-dot" style="border-color:#3B6D11;"></div> Food/drink</div>
+    <div class="legend-item"><div class="legend-dot" style="border-color:#BA7517;"></div> Pro tip</div>
+    <div class="legend-item"><div class="legend-dot" style="border-color:#993C1D;"></div> Travel</div>
+    <div class="legend-item"><div class="legend-dot" style="border-color:#993556;"></div> Show/experience</div>
+    <div class="legend-item"><div class="legend-dot" style="border-color:#534AB7;"></div> Hotel perk</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showDay(0)">Fri Jun 19 — USF</div>
+    <div class="tab" onclick="showDay(1)">Sat Jun 20 — IOA</div>
+    <div class="tab" onclick="showDay(2)">Sun Jun 21 — Epic Universe</div>
+    <div class="tab" onclick="showDay(3)">Helios Tips</div>
+  </div>
+
+  <!-- DAY 1: USF -->
+  <div class="day-panel active" id="day0">
+    <div class="day-header">
+      <div class="day-title">Juneteenth — Universal Studios Florida</div>
+      <div class="day-sub">Friday, June 19, 2026 · Federal holiday — elevated crowds expected all day</div>
+    </div>
+    <span class="park-badge badge-usf">Universal Studios Florida</span>
+
+    <div class="alert-amber">You're staying at Helios, which is on the south campus. The shuttle to USF/IOA takes ~20 min. Add that to your morning math — if USF opens at 9 am with Early Park Admission at 8 am, you need to catch the shuttle by 7:30 am.</div>
+    <div class="alert-purple">Early Park Admission applies at USF today — use it on Gringotts. Your Helios room key is your entry credential alongside your park ticket.</div>
+
+    <div class="timeline">
+      <div class="event"><span class="event-time">7:00 am</span><div class="event-dot dot-hotel"></div><div class="event-content"><div class="event-name">Grab coffee & go — Aurora Market <span class="helios-perk">Helios perk</span></div><div class="event-desc">The hotel's lobby-level café opens early. Grab a quick coffee and pastry before catching the shuttle — no time for a sit-down breakfast today.</div></div></div>
+
+      <div class="event"><span class="event-time">7:20 am</span><div class="event-dot dot-travel"></div><div class="event-content"><div class="event-name">Catch the north campus shuttle</div><div class="event-desc">Complimentary shuttle departs from the north side of the hotel (opposite the Epic Universe entrance). ~20 min ride. Drops you at CityWalk, then walk to USF gates.</div></div></div>
+
+      <div class="event"><span class="event-time">7:55 am</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Gates open — rope drop Gringotts <span class="must-do">must-do</span></div><div class="event-desc">Early Park Admission = 1 hour before regular opening. Be at the Diagon Alley entrance before 8 am. Harry Potter and the Escape from Gringotts with a 5–10 min wait instead of 60–90 min. This alone justifies the early wake-up.</div></div></div>
+
+      <div class="event"><span class="event-time">8:30 am</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Revenge of the Mummy + Transformers: The Ride-3D</div><div class="event-desc">Hit both while crowds are still light. Mummy's indoor launch coaster is a USF classic. Transformers has a single rider line — use it to keep wait times low.</div></div></div>
+
+      <div class="event"><span class="event-time">9:30 am</span><div class="event-dot dot-show"></div><div class="event-content"><div class="event-name">Explore Diagon Alley + Ollivanders</div><div class="event-desc">Wand spells, Knockturn Alley, the fire-breathing Gringotts dragon, the Knight Bus. Grab a Butterbeer (frozen — trust us in June heat) from The Hopping Pot.</div></div></div>
+
+      <div class="event"><span class="event-time">10:30 am</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Men in Black: Alien Attack + Despicable Me Minion Mayhem</div><div class="event-desc">MIB is a fun interactive laser shooter. Despicable Me is a family-friendly simulator in an indoor, air-conditioned queue — great for the warming morning.</div></div></div>
+
+      <div class="event"><span class="event-time">11:30 am</span><div class="event-dot dot-food"></div><div class="event-content"><div class="event-name">Early lunch at Leaky Cauldron</div><div class="event-desc">Eat before noon crowds hit. Fish & chips, pasties, or a Scotch egg. Sit inside the pub for immersive theming. This is peak Wizarding World atmosphere.</div></div></div>
+
+      <div class="event"><span class="event-time">12:30 pm</span><div class="event-dot dot-show"></div><div class="event-content"><div class="event-name">The Bourne Stuntacular</div><div class="event-desc">Best live stunt show in any theme park. Grabs a scheduled time slot and enjoy the a/c while midday crowds swell outside. Brilliant 4D + live stunt combo.</div></div></div>
+
+      <div class="event"><span class="event-time">1:30 pm</span><div class="event-dot dot-hotel"></div><div class="event-content"><div class="event-name">Optional: shuttle back to Helios for a midday break <span class="helios-perk">Helios perk</span></div><div class="event-desc">The free shuttle runs throughout the day. June afternoons average 92°F and park waits peak 1–4 pm. Pool time at Lotus Lagoon, then return for the cooler evening. This is a huge Helios advantage.</div></div></div>
+
+      <div class="event"><span class="event-time">4:30 pm</span><div class="event-dot dot-travel"></div><div class="event-content"><div class="event-name">Shuttle back to USF / or walk to IOA via Hogwarts Express</div><div class="event-desc">If you have Park-to-Park, take the Hogwarts Express from King's Cross (USF) to Hogsmeade (IOA) — a unique experience in each direction. Otherwise head back to USF for the evening session.</div></div></div>
+
+      <div class="event"><span class="event-time">5:00 pm</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">E.T. Adventure + The Simpsons Ride + Horror Make-Up Show</div><div class="event-desc">Evening waits drop significantly after 5 pm. E.T. is nostalgic and charming. Simpsons is campy fun. The Horror Make-Up Show is a hilarious crowd-pleaser — a great way to decompress.</div></div></div>
+
+      <div class="event"><span class="event-time">7:00 pm</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">If in IOA: Hagrid's at night <span class="must-do">must-do</span></div><div class="event-desc">Riding through the Forbidden Forest after dark is a completely different (and better) experience. Get in line in the final hour before IOA closes — waits drop dramatically.</div></div></div>
+
+      <div class="event"><span class="event-time">8:30 pm</span><div class="event-dot dot-hotel"></div><div class="event-content"><div class="event-name">Bar Helios rooftop nightcap <span class="helios-perk">Helios perk</span></div><div class="event-desc">The rooftop bar looks out over Epic Universe all lit up at night. Tapas, cocktails, and a view that'll make you glad you booked this hotel. A perfect end to Day 1.</div></div></div>
+    </div>
+  </div>
+
+  <!-- DAY 2: IOA -->
+  <div class="day-panel" id="day1">
+    <div class="day-header">
+      <div class="day-title">Islands of Adventure day</div>
+      <div class="day-sub">Saturday, June 20, 2026 · Busiest day of the weekend — single rider lines are your best friend</div>
+    </div>
+    <span class="park-badge badge-ioa">Islands of Adventure</span>
+
+    <div class="alert-amber">Saturday is peak crowd day. VelociCoaster and Hagrid's will have the longest waits of the trip. Catch the shuttle by 7:20 am — Early Park Admission applies here too, and it's the difference between a 10-min and 75-min wait on VelociCoaster.</div>
+    <div class="alert-red">Helios does NOT include complimentary Express Pass (unlike Hard Rock/Portofino/Royal Pacific). Consider purchasing it separately for Saturday — it can save 2–3 hours on the resort's busiest day.</div>
+
+    <div class="timeline">
+      <div class="event"><span class="event-time">7:00 am</span><div class="event-dot dot-hotel"></div><div class="event-content"><div class="event-name">Quick breakfast at Aurora Market</div><div class="event-desc">Coffee, pastry, or grab-and-go. You want to be on the shuttle by 7:20 to reach IOA gates for Early Park Admission.</div></div></div>
+
+      <div class="event"><span class="event-time">7:20 am</span><div class="event-dot dot-travel"></div><div class="event-content"><div class="event-name">Shuttle to north campus</div><div class="event-desc">~20 min. Drops at CityWalk — follow signs to Islands of Adventure (a 5-min walk). Be at the IOA gates before 8 am for Early Park Admission.</div></div></div>
+
+      <div class="event"><span class="event-time">7:55 am</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Rope drop: Jurassic World VelociCoaster <span class="must-do">must-do</span></div><div class="event-desc">Florida's fastest coaster — top hat inversion, multiple rolls, 70 mph. Get in line the moment gates open. Single rider line available and worth using if it means a shorter wait. 51" height requirement.</div></div></div>
+
+      <div class="event"><span class="event-time">8:30 am</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Hagrid's Magical Creatures Motorbike Adventure <span class="must-do">must-do</span></div><div class="event-desc">No single rider line — this will be the longest wait of the weekend if you don't hit it early. Story coaster through the Forbidden Forest with animatronics, a backwards section, and a vertical drop. Worth any wait.</div></div></div>
+
+      <div class="event"><span class="event-time">9:45 am</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Harry Potter and the Forbidden Journey</div><div class="event-desc">KUKA-arm dark ride soaring over Hogwarts Castle. Spend time in the castle queue — it's an attraction in itself. Different experience from Gringotts (yesterday) and Ministry of Magic (tomorrow).</div></div></div>
+
+      <div class="event"><span class="event-time">10:30 am</span><div class="event-dot dot-food"></div><div class="event-content"><div class="event-name">Breakfast/brunch at Three Broomsticks</div><div class="event-desc">Great Hall ambiance with eggs, sausage, and porridge on the morning menu. Much less crowded at 10:30 than it will be at noon. Grab a Butterbeer too — it's already hot.</div></div></div>
+
+      <div class="event"><span class="event-time">11:15 am</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Incredible Hulk Coaster + Amazing Spider-Man</div><div class="event-desc">Hulk launches from 0–40 mph in 2 seconds — one of the great theme park coasters. Spider-Man is an iconic motion simulator. Both are in Marvel Super Hero Island near the front of the park.</div></div></div>
+
+      <div class="event"><span class="event-time">12:30 pm</span><div class="event-dot dot-food"></div><div class="event-content"><div class="event-name">Lunch at Mythos Restaurant <span class="must-do">must-do</span></div><div class="event-desc">Book a reservation in advance — this cave-set restaurant is one of the best in any theme park in the world. Award-winning menu and genuinely stunning interior. A peak of the weekend for food.</div></div></div>
+
+      <div class="event"><span class="event-time">1:30 pm</span><div class="event-dot dot-hotel"></div><div class="event-content"><div class="event-name">Shuttle back to Helios — midday pool break <span class="helios-perk">Helios perk</span></div><div class="event-desc">Hottest part of the day, longest lines. Lotus Lagoon pool has cabanas and poolside service with a view of Epic Universe. Charge it to your room key. Return feeling human.</div></div></div>
+
+      <div class="event"><span class="event-time">4:00 pm</span><div class="event-dot dot-travel"></div><div class="event-content"><div class="event-name">Shuttle back to IOA for the evening session</div><div class="event-desc">Afternoon storms typically clear by 3:30–4 pm. Lines will be noticeably shorter than the morning peak. You'll have the park largely to yourself for the final hours.</div></div></div>
+
+      <div class="event"><span class="event-time">4:30 pm</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Skull Island: Reign of Kong + water rides</div><div class="event-desc">Kong is an immersive truck ride — great afternoon slot. Jurassic Park River Adventure and Popeye's Bilge-Rat Barges will soak you. It's 90°F — embrace it. People dryers available.</div></div></div>
+
+      <div class="event"><span class="event-time">6:00 pm</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Doctor Doom's Fearfall + Skull Island + Seuss Landing stroll</div><div class="event-desc">Evening hours are the best time for the park's flat rides and slower attractions. Seuss Landing is beautifully themed and a nice wind-down before closing.</div></div></div>
+
+      <div class="event"><span class="event-time">7:30 pm</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Final hour: re-ride VelociCoaster or Hagrid's</div><div class="event-desc">Lines drop significantly in the last 60–90 minutes. Set a wait-time alert in the Universal app and head over when it drops. Evening VelociCoaster is one of the weekend's highlights.</div></div></div>
+
+      <div class="event"><span class="event-time">9:00 pm</span><div class="event-dot dot-hotel"></div><div class="event-content"><div class="event-name">Shuttle back to Helios + Bar Helios nightcap <span class="helios-perk">Helios perk</span></div><div class="event-desc">Rest up — Epic Universe day tomorrow is the main event, and you want to be sharp for rope drop. The rooftop bar is the perfect decompression spot before an early morning.</div></div></div>
+    </div>
+  </div>
+
+  <!-- DAY 3: EPIC -->
+  <div class="day-panel" id="day2">
+    <div class="day-header">
+      <div class="day-title">Epic Universe day — home turf</div>
+      <div class="day-sub">Sunday, June 21, 2026 · Walk through your hotel lobby straight into the park</div>
+    </div>
+    <span class="park-badge badge-epic">Universal Epic Universe</span>
+    <span class="park-badge badge-hotel" style="margin-left: 8px;">Helios direct entry</span>
+
+    <div class="alert-purple">This is where the Helios pays off. Wake up, walk through the lobby, and you're inside Epic Universe before the general public even parks their cars. Early Park Admission here = 1 hour head start on the most popular rides.</div>
+
+    <div class="section-divider">Early Park Admission hour — lobby straight to rides</div>
+    <div class="timeline">
+      <div class="event"><span class="event-time">7:45 am</span><div class="event-dot dot-hotel"></div><div class="event-content"><div class="event-name">Breakfast at hotel, then walk to Epic lobby entrance <span class="helios-perk">Helios perk</span></div><div class="event-desc">No shuttle needed. No parking. No general admission queue. Walk through the hotel's dedicated security checkpoint with your room key + park ticket. You'll be inside Celestial Park by 8 am.</div></div></div>
+
+      <div class="event"><span class="event-time">8:00 am</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Monsters Unchained: The Frankenstein Experiment <span class="must-do">must-do</span></div><div class="event-desc">Make Dark Universe your first stop. This is the park's top dark ride and draws the longest waits. KUKA-arm vehicles, 14 lifelike animatronics, gothic atmosphere. Getting on in the first 30 minutes means a 10-min wait vs. 75+ min by 10 am.</div></div></div>
+
+      <div class="event"><span class="event-time">8:35 am</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Harry Potter and the Battle at the Ministry <span class="must-do">must-do</span></div><div class="event-desc">No Express Pass available for this ride. Early Park Admission is your best tool — get here in the EPA window. Omnidirectional lifts through the Ministry atrium, facing Dolores Umbridge's trial. The park's headline attraction. Single rider line available.</div></div></div>
+
+      <div class="event"><span class="event-time">9:20 am</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Stardust Racers <span class="must-do">must-do</span></div><div class="event-desc">Dueling coaster in Celestial Park — 62 mph, hub location. Metal detector at entry, so store your phone in the free lockers. Single rider line available. This is right near your hotel entrance, so an easy grab.</div></div></div>
+    </div>
+
+    <div class="section-divider">Mid-morning — Super Nintendo World</div>
+    <div class="timeline">
+      <div class="event"><span class="event-time">10:00 am</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Mario Kart: Bowser's Challenge <span class="must-do">must-do</span></div><div class="event-desc">AR headset racing across iconic Mario Kart courses — collect coins and fire shells. Family-friendly and infinitely re-rideable. Waits build quickly by mid-morning.</div></div></div>
+
+      <div class="event"><span class="event-time">10:45 am</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Mine-Cart Madness (Donkey Kong Country)</div><div class="event-desc">Coaster that mimics DK's mine-cart "jumps" over broken tracks — the illusion is genuinely impressive. Colorful, fun for all ages. Express Pass accepted.</div></div></div>
+
+      <div class="event"><span class="event-time">11:15 am</span><div class="event-dot dot-tip"></div><div class="event-content"><div class="event-name">Power-Up Band interaction time</div><div class="event-desc">If you grabbed a Power-Up Band (sold in the land), spend time punching question blocks, collecting coins, and competing on team leaderboards throughout Nintendo World. Adds a game layer to the entire land.</div></div></div>
+    </div>
+
+    <div class="section-divider">Midday break — the Helios advantage</div>
+    <div class="timeline">
+      <div class="event"><span class="event-time">12:00 pm</span><div class="event-dot dot-hotel"></div><div class="event-content"><div class="event-name">Walk back to the hotel for lunch + pool <span class="helios-perk">Helios perk</span></div><div class="event-desc">The hotel entrance is steps from Celestial Park. Drop your stuff, change, eat at the hotel restaurant or poolside, nap if you need it. No other hotel in the resort can do this. Back in the park by 2 pm feeling fresh.</div></div></div>
+    </div>
+
+    <div class="section-divider">Afternoon — Isle of Berk + Ministry of Magic</div>
+    <div class="timeline">
+      <div class="event"><span class="event-time">2:00 pm</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Hiccup's Wing Gliders <span class="must-do">must-do</span></div><div class="event-desc">Story coaster soaring over Berk at 45 mph. Smooth, thrilling without being intense, and ends with the iconic "Test Drive" music. Great for all ages — often compared to Slinky Dog but with more speed.</div></div></div>
+
+      <div class="event"><span class="event-time">2:45 pm</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Curse of the Werewolf</div><div class="event-desc">Free-spinning coaster in Dark Universe — every ride is unique. Surprisingly intense for its size. Check the test seat at the entrance. Short enough to re-ride if you love it.</div></div></div>
+
+      <div class="event"><span class="event-time">3:15 pm</span><div class="event-dot dot-show"></div><div class="event-content"><div class="event-name">Le Cirque Arcanus stage show + Ministry of Magic wand spells</div><div class="event-desc">Fantastic Beasts-inspired show in the 1920s Paris wizarding quarter. Check the day's schedule. Plenty of wand spell locations scattered through the land to explore between shows.</div></div></div>
+
+      <div class="event"><span class="event-time">4:00 pm</span><div class="event-dot dot-food"></div><div class="event-content"><div class="event-name">Afternoon snack / Butterbeer in Ministry of Magic</div><div class="event-desc">The French-Parisian café options here are some of the most creative food in any theme park. Worth exploring even if you're not hungry — the theming alone earns a walk-through.</div></div></div>
+
+      <div class="event"><span class="event-time">4:45 pm</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Dragon Racer's Rally + Fyre Drill</div><div class="event-desc">Dragon Racer's Rally is a flat spinner where you try to flip your dragon (harder than it looks). Fyre Drill is a water-cannon boat battle — you will get soaked. Save these for late afternoon when you want to cool down.</div></div></div>
+    </div>
+
+    <div class="section-divider">Evening — Celestial Park golden hour</div>
+    <div class="timeline">
+      <div class="event"><span class="event-time">6:00 pm</span><div class="event-dot dot-food"></div><div class="event-content"><div class="event-name">Dinner in Celestial Park or hotel restaurant</div><div class="event-desc">The hotel's full-service restaurant has outdoor seating overlooking the park. Or dine inside Epic Universe itself — Celestial Park has higher-end options worth exploring. Charge to your room key either way.</div></div></div>
+
+      <div class="event"><span class="event-time">7:00 pm</span><div class="event-dot dot-ride"></div><div class="event-content"><div class="event-name">Re-ride priorities + Constellation Carousel at dusk</div><div class="event-desc">Use the Universal app wait-time alerts to catch anything you missed or want again. Constellation Carousel is genuinely beautiful at dusk — goes forward and backward, syncs to a rotating soundtrack.</div></div></div>
+
+      <div class="event"><span class="event-time">8:00 pm</span><div class="event-dot dot-show"></div><div class="event-content"><div class="event-name">Celestial Park at night — soak it in</div><div class="event-desc">The park lighting after dark is one of the most beautiful things Universal has ever built. Take your time. You can walk back into your hotel from here. No shuttle. No car. Just a short stroll.</div></div></div>
+
+      <div class="event"><span class="event-time">8:30 pm</span><div class="event-dot dot-hotel"></div><div class="event-content"><div class="event-name">Bar Helios for the final night <span class="helios-perk">Helios perk</span></div><div class="event-desc">Rooftop cocktails overlooking Epic Universe lit up at night. The best view of any hotel in Orlando right now. A perfect close to a Juneteenth weekend you won't forget.</div></div></div>
+    </div>
+  </div>
+
+  <!-- DAY 4: TIPS -->
+  <div class="day-panel" id="day3">
+    <div class="day-header">
+      <div class="day-title">Helios-specific tips</div>
+      <div class="day-sub">What changes when you stay at the Helios Grand</div>
+    </div>
+
+    <div class="perk-grid">
+      <div class="perk-card"><div class="perk-label">Direct Epic Universe entry</div><div class="perk-value perk-yes">✓ Lobby entrance</div></div>
+      <div class="perk-card"><div class="perk-label">Early Park Admission (1 hr)</div><div class="perk-value perk-yes">✓ All 4 parks</div></div>
+      <div class="perk-card"><div class="perk-label">Free shuttles to north campus</div><div class="perk-value perk-yes">✓ Runs all day</div></div>
+      <div class="perk-card"><div class="perk-label">Free Express Unlimited</div><div class="perk-value perk-no">✗ Not included</div></div>
+      <div class="perk-card"><div class="perk-label">Merch delivery to room</div><div class="perk-value perk-yes">✓ Resort-wide</div></div>
+      <div class="perk-card"><div class="perk-label">Room key resort charging</div><div class="perk-value perk-yes">✓ All outlets</div></div>
+    </div>
+
+    <div class="section-divider">The shuttle reality</div>
+    <div class="timeline">
+      <div class="event"><span class="event-time"></span><div class="event-dot dot-travel"></div><div class="event-content"><div class="event-name">Budget 20–25 min each way to north campus</div><div class="event-desc">The shuttle runs frequently and is free, but it's not as seamless as walking from Hard Rock or Portofino. Catch it from the north side of the hotel. For early rope drops at USF/IOA, leave the hotel by 7:15–7:20 am to hit Early Park Admission.</div></div></div>
+
+      <div class="event"><span class="event-time"></span><div class="event-dot dot-tip"></div><div class="event-content"><div class="event-name">Midday hotel returns are the superpower</div><div class="event-desc">Because Epic Universe is literally your backyard, you can walk back from the park to your room in under 5 minutes. Pool, nap, shower, recharge — then walk back in. No other Orlando hotel offers this for any park. Use it every day on the Epic Universe day especially.</div></div></div>
+    </div>
+
+    <div class="section-divider">Express Pass — should you buy it?</div>
+    <div class="timeline">
+      <div class="event"><span class="event-time"></span><div class="event-dot dot-tip"></div><div class="event-content"><div class="event-name">For USF + IOA (Fri/Sat): worth considering</div><div class="event-desc">Juneteenth weekend is one of the busiest of the summer. Express Pass can save 2–3 hours of waiting across the two days. If budget allows, purchase a 2-Day Express Pass for Friday and Saturday at USF and IOA. Early Park Admission significantly offsets this need — use EPA wisely and you may not need it.</div></div></div>
+
+      <div class="event"><span class="event-time"></span><div class="event-dot dot-tip"></div><div class="event-content"><div class="event-name">For Epic Universe (Sun): EPA does most of the work</div><div class="event-desc">Your Helios Early Park Admission + hotel direct entry means you'll nail the 4 biggest rides (Monsters Unchained, Battle at the Ministry, Stardust Racers, Mario Kart) before regular guests even arrive. Battle at the Ministry has no Express Pass option anyway. Buying Epic Universe Express is lower priority given your advantage.</div></div></div>
+    </div>
+
+    <div class="section-divider">Dining tips for Helios guests</div>
+    <div class="timeline">
+      <div class="event"><span class="event-time"></span><div class="event-dot dot-food"></div><div class="event-content"><div class="event-name">Aurora Market (lobby café) — quick mornings</div><div class="event-desc">Coffee, pastries, grab-and-go. Opens early. Your pre-shuttle fuel on USF and IOA days. Don't skip it.</div></div></div>
+
+      <div class="event"><span class="event-time"></span><div class="event-dot dot-food"></div><div class="event-content"><div class="event-name">Bar Helios (rooftop) — every night</div><div class="event-desc">Tapas, cocktails, and views over Epic Universe. Busiest around 7–9 pm — arrive a bit earlier for a better seat. The view of the park lit up at night is the best in Orlando.</div></div></div>
+
+      <div class="event"><span class="event-time"></span><div class="event-dot dot-food"></div><div class="event-content"><div class="event-name">Reserve Mythos (IOA) and CityWalk dining in advance</div><div class="event-desc">Mythos has limited seating and Juneteenth weekend will be packed. Book before you arrive. Charge any CityWalk or park dining to your room key for easy tracking.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showDay(i) {
+  document.querySelectorAll('.tab').forEach((t, j) => t.classList.toggle('active', i === j));
+  document.querySelectorAll('.day-panel').forEach((p, j) => p.classList.toggle('active', i === j));
+}
+</script>
